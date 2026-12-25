@@ -24,6 +24,7 @@ tmp/
 # 编辑器与系统
 .vscode/
 .idea/
+.claude/
 .DS_Store
 Thumbs.db
 desktop.ini

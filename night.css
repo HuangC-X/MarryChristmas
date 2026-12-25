@@ -1,0 +1,134 @@
+:root {
+  color-scheme: dark;
+  --paper: #fff3f3;
+  --honey: #f8d991;
+  --rose: #ffbbd4;
+  --night: #0b0818;
+  --glass: rgba(24,13,38,.68);
+  --line: 1px solid rgba(255,218,199,.28);
+  --edge: clamp(16px,2.35vw,50px);
+  --top: max(env(safe-area-inset-top),clamp(16px,3.5vh,40px));
+  --bottom: max(env(safe-area-inset-bottom),clamp(16px,4.4vh,48px));
+}
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent }
+html,body { width:100%; height:100%; overflow:hidden; overscroll-behavior:none }
+body { background:var(--night); font-family:'Noto Serif SC','Songti SC',SimSun,serif; color:var(--paper); user-select:none }
+[hidden] { display:none!important }
+.symbols { position:absolute; width:0; height:0; overflow:hidden }
+button { background:none; border:none; color:inherit; font:inherit; cursor:pointer; touch-action:manipulation; transition:color .24s, background-color .24s, box-shadow .3s, transform .3s; }
+button:focus-visible { outline:2px solid var(--honey); outline-offset:4px }
+button:disabled { cursor:default }
+button:active:not(:disabled) { transform:scale(.96) }
+svg { width:1.45em; height:1.45em; stroke:currentColor; stroke-width:1.45; stroke-linecap:round; stroke-linejoin:round; fill:none; flex:none }
+.lit { background:linear-gradient(115deg,#ffe5ef,#f8d889 95%); color:#28131b; font-weight:700; border-radius:100px; box-shadow:0 0 28px #ffa3ce52,0 7px 28px #15071966,inset 0 1px 1px #fff9 }
+@media (hover:hover) {
+  button:not(.lit):not(:disabled):hover { color:var(--honey) }
+  button.lit:hover { transform:translateY(-2px); box-shadow:0 0 36px #ffaed099,0 10px 26px #13061088,inset 0 1px 1px #ffff }
+}
+/* 封面只留原本的四行内容；花园不透过这层幕布。 */
+#intro-overlay {
+  position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:radial-gradient(ellipse 56% 38% at 50% 83%,#62506a30,transparent 67%),
+    radial-gradient(ellipse 20% 46% at 50% 53%,#ffd1f012,transparent 74%),
+    radial-gradient(circle at 50% 42%,#3b1b3b 0%,#26102a 28%,#100a18 59%,#090713 77%);
+  padding:1.3rem; text-align:center; font-size:clamp(16px,1vw,19px);
+  transition:opacity .66s ease-in, visibility .66s;
+}
+body:not([data-phase="cover"]) #intro-overlay { visibility:hidden; opacity:0; pointer-events:none }
+.intro-badge { font-size:.75em; letter-spacing:.415em; padding:.45em 1.3em .45em 1.72em; line-height:1.45; border:1px solid #f5d38066; border-radius:3em; background:#f5d38012; color:var(--honey); margin-bottom:1.7em }
+#intro-title { font-size:clamp(24px,min(6vw,3em),57px); line-height:1.45; font-weight:600; letter-spacing:.12em; margin-bottom:.28em; background:linear-gradient(118deg,#fff6fb 3%,#ffb9d6 48%,#f6d483); background-clip:text; -webkit-background-clip:text; color:transparent; filter:drop-shadow(0 0 15px #ffb7d547) }
+#intro-overlay p { max-width:30em; line-height:1.9; color:#ffebf5c9; font-size:.875em; letter-spacing:.14em; margin-bottom:2.45em; text-wrap:pretty }
+#enter-btn { padding:.9em 2.6em .9em 2.86em; font-size:.94em; line-height:1.5; letter-spacing:.26em }
+/* 3D 奇境画布在底，开场/信封粒子叠加层在上，指针层最上。 */
+#stage { isolation:isolate; overflow:hidden; background:#070512 }
+#stage,#stage>* { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+#webgl { opacity:0 }
+#webgl canvas { display:block; width:100%; height:100% }
+#stage #orbit { touch-action:none; pointer-events:auto; cursor:grab }
+#stage #orbit:active { cursor:grabbing }
+#stage::after { content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(#09041880 0,transparent 17%,transparent 78%,#090515a8 100%); opacity:.87 }
+/* 让所有常用入口在同一层，顶部场景居中，两侧只放小工具。 */
+#hud { position:fixed; inset:0; pointer-events:none; animation:appear .65s both }
+#hud button { pointer-events:auto }
+@keyframes appear { from { opacity:0; translate:0 5px } to { opacity:1; translate:0 0 } }
+header { display:flex; justify-content:space-between; align-items:center; position:absolute; top:var(--top); left:max(var(--edge),env(safe-area-inset-left)); right:max(var(--edge),env(safe-area-inset-right)) }
+.inscription,.modes,.tools,.gifts,nav button,.tools button { display:flex; align-items:center; justify-content:center }
+.inscription { gap:12px; font-size:clamp(16px,1.26vw,23px); font-weight:600; letter-spacing:.14em; color:#ffebdb; text-shadow:0 1px 7px #1a0e22 }
+.inscription svg { color:var(--honey); width:2em; height:2em; stroke-width:.95 }
+.inscription small { display:block; font:normal 11px Georgia,serif; letter-spacing:.35em; margin-top:4px; color:#f7d5c5 }
+.modes,.gifts,#return-btn,#skip { position:absolute; background:linear-gradient(135deg,#2c162978,#100b2266),var(--glass); border:var(--line); border-radius:100px; box-shadow:0 6px 30px #06041754,inset 0 1px #fff2; backdrop-filter:blur(14px) }
+.modes,.gifts { padding:5px; left:50%; transform:translateX(-50%); font-weight:600; font-size:14px; letter-spacing:.08em; gap:4px }
+.modes button,.gifts button { min-height:41px; gap:8px; white-space:nowrap; letter-spacing:inherit; padding:0 clamp(12px,1.24vw,25px); border-radius:80px }
+.modes button[aria-pressed=true] { color:var(--honey); background:#ffbbd424; box-shadow:inset 0 0 0 1px #ffda9340,inset 0 0 16px #f698c717 }
+.tools { gap:clamp(1px,.5vw,10px); font-size:13px }
+.tools button { width:39px; height:42px; border-radius:2em; filter:drop-shadow(0 2px 7px #0e081c); color:#ffecf4 }
+.tools button:first-child { width:auto; gap:5px; padding:0 8px }
+.tools svg { width:21px; height:21px }
+.tools [aria-pressed=true] svg { color:var(--honey) }
+#music-btn[aria-pressed=false]::after { content:''; width:1.8em; border-top:1.5px solid; transform:rotate(-45deg); position:absolute; box-shadow:0 1px 1px #140d25 }
+.gifts { bottom:var(--bottom); padding:7px 11px; gap:5px; background:linear-gradient(#30172a8c,#140f23b5),var(--glass); box-shadow:0 6px 36px #070416ab,inset 0 1px #fff2 }
+.gifts button { min-height:48px; gap:9px; padding:0 clamp(10px,1.25vw,24px) }
+.gifts svg { width:25px; height:25px; stroke-width:1.5; color:#f8d7b4 }
+.gifts .lit { padding:0 26px; letter-spacing:.13em; font-size:15px }
+.gifts .lit svg { color:inherit; stroke-width:1.75 }
+#return-btn,#skip { font-size:13px; padding:10px 20px; right:var(--edge); bottom:var(--bottom); letter-spacing:.12em; color:#fff2ef }
+#return-btn { opacity:.55 }
+#return-btn:is(:hover,:focus-visible) { opacity:1 }
+#skip span { font-family:serif; font-size:1.3em; padding-left:.3em }
+#toast { pointer-events:none; position:fixed; top:calc(var(--top) + 70px); left:50%; transform:translate(-50%,-8px); opacity:0; transition:opacity .28s,transform .3s; font-size:14px; letter-spacing:.1em; text-shadow:0 1px 6px #100523; background:#14091dba; border-radius:5em; padding:.65em 1.6em; white-space:nowrap }
+#toast.show { opacity:1; transform:translate(-50%,0) }
+@media(max-width:1080px) {
+  .inscription { font-size:14px; gap:7px }
+  .modes { font-size:13px; gap:0 }
+  .modes button { padding:0 10px; gap:6px }
+  .tools { gap:0 }
+  .tools button { width:34px }
+  .tools svg { width:19px; height:19px }
+}
+@media(max-width:900px) and (min-height:501px) {
+  :root { --edge:14px; --top:max(12px,env(safe-area-inset-top)); --bottom:max(18px,env(safe-area-inset-bottom)) }
+  #intro-title { font-size:clamp(24px,7.4vw,42px) }
+  .intro-badge { font-size:clamp(10px,2.67vw,12px); margin-bottom:2em }
+  #intro-overlay p { text-wrap:balance; margin-top:8px; letter-spacing:.09em; font-size:clamp(13px,3vw,14px) }
+  .inscription { display:none }
+  .tools { width:100%; justify-content:space-evenly; max-width:500px; margin:auto; font-size:12px }
+  .tools button { width:41px }
+  .tools svg { width:20px; height:20px }
+  .modes { top:48px; font-size:13px; padding:4px; width:min(96%,410px) }
+  .modes button { flex:auto; padding:0 3px; min-height:39px; gap:5px; letter-spacing:.03em }
+  .gifts { width:min(95%,570px); gap:1px; padding:7px 5px; border-radius:25px }
+  .gifts button,.gifts .lit { flex:1; flex-direction:column; min-height:56px; gap:4px; font-size:clamp(11px,2.95vw,14px); padding:0; border-radius:18px; letter-spacing:.02em }
+  .gifts .lit { flex:1.22; font-size:clamp(12px,3.2vw,14px) }
+  .gifts svg { width:23px; height:23px }
+  #toast { top:calc(var(--top) + 102px); font-size:12px }
+}
+@media(max-height:500px) {
+  :root { --top:max(env(safe-area-inset-top),6px); --bottom:max(8px,env(safe-area-inset-bottom)); --edge:9px }
+  #intro-overlay { padding:8px }
+  #intro-title { font-size:clamp(22px,8vh,36px); margin-bottom:6px }
+  .intro-badge { font-size:10px; margin-bottom:10px }
+  #intro-overlay p { font-size:12px; margin-bottom:14px; line-height:1.8 }
+  #enter-btn { font-size:13px; padding:.73em 2.5em }
+  .inscription { display:none }
+  .modes,.gifts { font-size:12px; gap:0; padding:3px; letter-spacing:0 }
+  .modes { position:static; transform:none }
+  .modes button,.gifts button,.gifts .lit { padding:0 10px; gap:4px; min-height:35px; font-size:12px }
+  .gifts svg,.tools svg { width:18px; height:18px }
+  .tools button { height:38px; width:32px }
+  #toast { top:52px; font-size:11px }
+}
+@media(max-height:500px) and (max-width:620px) {
+  .tools button { width:27px }
+  .tools button:first-child { padding:0 3px }
+  .tools span,.modes svg,.gifts svg { display:none }
+  .modes button,.gifts button,.gifts .lit { padding:0 6px; letter-spacing:0; font-size:11px }
+  .tools svg { width:16px }
+}
+@media(max-width:400px) and (max-height:500px) {
+  header { flex-direction:column-reverse }
+  .tools button { width:38px }
+  #toast { top:92px }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition-duration:.01s!important; animation-duration:.01s!important; animation-iteration-count:1!important }
+}
